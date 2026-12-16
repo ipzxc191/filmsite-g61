@@ -16,3 +16,6 @@ def film_list(request):
 
 def film_detail(request, film_id):
     return HttpResponse(f'Страница фильма с id={film_id}')
+
+def director_detail(request, director_id):
+    return HttpResponse(f'Страница режиссёра с id={director_id}')
