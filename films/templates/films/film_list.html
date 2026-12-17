@@ -1,38 +1,13 @@
-<!-- films/templates/films/film_list.html -->
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <title>Каталог фильмов</title>
-</head>
-<body>
-    <nav>
-        <a href="{% url 'index' %}">Главная</a> |
-        <a href="{% url 'film_list' %}">Каталог</a> |
-        <a href="{% url 'about' %}">О сайте</a>
-    </nav>
+{% extends 'base.html' %}
 
+{% block title %}Каталог фильмов{% endblock %}
+
+{% block content %}
     <h1>Каталог фильмов</h1>
 
     {% for film in films %}
-        <p>
-            {{ forloop.counter }}.
-            <a href="{% url 'film_detail' film_id=film.id %}">{{ film.title }}</a>
-            ({{ film.year }})
-
-            {% if film.year <= 1990 %}
-                (Золотая классика)
-            {% elif film.year > 2000 %}
-                (Современный)
-            {% endif %}
-
-            {% if forloop.last %}← последний в списке{% endif %}
-
-            <br>
-            {{ film.description|default:"Нет описания"|truncatechars:30 }}
-        </p>
+        {% include 'films/includes/film_card.html' %}
     {% empty %}
         <p>В каталоге пока нет фильмов.</p>
     {% endfor %}
-</body>
-</html>
+{% endblock %}
