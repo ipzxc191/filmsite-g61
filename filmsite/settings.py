@@ -117,7 +117,17 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
+# URL-префикс для статических файлов в браузере
+STATIC_URL = '/static/'
+
+# Папки, где Django ищет статические файлы помимо папок приложений
+STATICFILES_DIRS = [
+    BASE_DIR / 'static',
+]
+
+# Папка, куда collectstatic собирает все файлы для продакшна
+# (используется при деплое — модуль 9)
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 
 # Email

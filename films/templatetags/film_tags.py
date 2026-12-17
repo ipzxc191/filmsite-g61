@@ -1,0 +1,30 @@
+# films/templatetags/film_tags.py
+from django import template
+import datetime
+
+register = template.Library()
+
+
+@register.simple_tag
+def current_year():
+    return datetime.date.today().year
+
+
+@register.inclusion_tag('films/includes/latest_films.html')
+def latest_films(count=3):
+    """Рендерит виджет с последними добавленными фильмами."""
+    # Заглушка — в модуле 3 заменим на запрос к БД
+    films = [
+        {'id': 1, 'title': 'Крёстный отец', 'year': 1972},
+        {'id': 2, 'title': 'Список Шиндлера', 'year': 1993},
+        {'id': 3, 'title': 'Побег из Шоушенка', 'year': 1994},
+    ]
+    return {'films': films[:count]}
+
+@register.inclusion_tag('films/includes/nav.html', takes_context=True)
+def nav_menu(context):
+    """Рендерит навигацию с выделением активного раздела."""
+    request = context['request']
+    return {
+        'current_path': request.path,
+    }

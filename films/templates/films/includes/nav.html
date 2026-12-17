@@ -1,0 +1,11 @@
+<!-- films/templates/films/includes/nav.html -->
+<nav>
+    <a href="{% url 'films:index' %}"
+       {% if current_path == '/' %}class="active"{% endif %}>
+        Главная
+    </a>
+    <a href="{% url 'films:film_list' %}"
+       {% if '/films/' in current_path %}class="active"{% endif %}>
+        Каталог
+    </a>
+</nav>
