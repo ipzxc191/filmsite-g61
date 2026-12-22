@@ -2,6 +2,8 @@
 from django import template
 import datetime
 
+from films.models import Film
+
 register = template.Library()
 
 
@@ -12,14 +14,8 @@ def current_year():
 
 @register.inclusion_tag('films/includes/latest_films.html')
 def latest_films(count=3):
-    """Рендерит виджет с последними добавленными фильмами."""
-    # Заглушка — в модуле 3 заменим на запрос к БД
-    films = [
-        {'id': 1, 'title': 'Крёстный отец', 'year': 1972},
-        {'id': 2, 'title': 'Список Шиндлера', 'year': 1993},
-        {'id': 3, 'title': 'Побег из Шоушенка', 'year': 1994},
-    ]
-    return {'films': films[:count]}
+    films = Film.objects.recent(count)  # используем менеджер
+    return {'films': films}
 
 @register.inclusion_tag('films/includes/nav.html', takes_context=True)
 def nav_menu(context):

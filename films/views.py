@@ -1,11 +1,8 @@
 from django.http import HttpResponse, Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse
-
-# films/views.py
 from django.shortcuts import render, get_object_or_404
-from django.http import Http404
-
+from .models import Film
 
 FILMS = [
     {'id': 1, 'title': 'Крёстный отец', 'year': 1972, 'description': 'Классика мирового кино.'},
@@ -24,23 +21,21 @@ def index(request):
 def about(request):
     context = {
         'title': 'О нашем сайте',
-        'film_count': len(FILMS),
+        'film_count': Film.objects.count(),
     }
     return render(request, 'films/about.html', context)
 
 
 def film_list(request):
+    films = Film.objects.all()
     context = {
-        'films': FILMS,
-        'total': len(FILMS),
+        'films': films,
     }
     return render(request, 'films/film_list.html', context)
 
 
 def film_detail(request, film_id):
-    film = next((f for f in FILMS if f['id'] == film_id), None)
-    if film is None:
-        raise Http404('Фильм не найден')
+    film = get_object_or_404(Film, id=film_id)
     return render(request, 'films/film_detail.html', {'film': film})
 
 
@@ -59,11 +54,16 @@ def director_detail(request, director_id):
 
 def search_film(request):
     query = request.GET.get('q', '').strip()
-    
+
     if not query:
         return HttpResponse('Введите название фильма для поиска.', status=400)
-    
-    return HttpResponse(f'Результаты поиска по запросу: {query}')
+
+    films = Film.objects.search(query)
+    context = {
+        'films': films,
+        'query': query,
+    }
+    return render(request, 'films/search_results.html', context)
 
 
 def page_not_found(request, exception):
