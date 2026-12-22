@@ -2,7 +2,7 @@ from django.http import HttpResponse, Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.shortcuts import render, get_object_or_404
-from .models import Film
+from .models import Director, Film
 
 FILMS = [
     {'id': 1, 'title': 'Крёстный отец', 'year': 1972, 'description': 'Классика мирового кино.'},
@@ -34,9 +34,22 @@ def film_list(request):
     return render(request, 'films/film_list.html', context)
 
 
+# films/views.py
 def film_detail(request, film_id):
-    film = get_object_or_404(Film, id=film_id)
+    film = get_object_or_404(
+        Film.objects.select_related('director').prefetch_related('genres', 'actors'),
+        id=film_id
+    )
     return render(request, 'films/film_detail.html', {'film': film})
+
+def director_detail(request, director_id):
+    director = get_object_or_404(Director, id=director_id)
+    films = director.films.select_related('director').prefetch_related('genres')
+    context = {
+        'director': director,
+        'films': films,
+    }
+    return render(request, 'films/director_detail.html', context)
 
 
 def add_film(request):
