@@ -1,4 +1,7 @@
 asgiref==3.14.0
 Django==6.1.4
+django-debug-toolbar==9.0.0
 pillow==13.0.0
+python-slugify==9.2.1
 sqlparse==0.6.1
+text-unidecode==1.3

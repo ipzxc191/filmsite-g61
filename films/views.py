@@ -1,8 +1,10 @@
+from django.db.models import F, Avg, Count, Max, Min
 from django.http import HttpResponse, Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.shortcuts import render, get_object_or_404
-from .models import Director, Film
+from .models import Director, Film, FilmStats
+
 
 FILMS = [
     {'id': 1, 'title': 'Крёстный отец', 'year': 1972, 'description': 'Классика мирового кино.'},
@@ -25,6 +27,29 @@ def about(request):
     }
     return render(request, 'films/about.html', context)
 
+def catalog_stats(request):
+    overall_stats = Film.objects.aggregate(
+        total=Count('id'),
+        avg_rating=Avg('rating'),
+        max_rating=Max('rating'),
+        min_rating=Min('rating'),
+    )
+
+    top_directors = Director.objects.annotate(
+        film_count=Count('films')
+    ).filter(film_count__gt=0).order_by('-film_count')[:5]
+
+    films_by_year = Film.objects.values('year').annotate(
+        count=Count('id')
+    ).order_by('-year')
+
+    context = {
+        'overall_stats': overall_stats,
+        'top_directors': top_directors,
+        'films_by_year': films_by_year,
+    }
+    return render(request, 'films/catalog_stats.html', context)
+
 
 def film_list(request):
     films = Film.objects.all()
@@ -34,23 +59,15 @@ def film_list(request):
     return render(request, 'films/film_list.html', context)
 
 
-# films/views.py
-def film_detail(request, film_id):
+def film_detail(request, slug):
     film = get_object_or_404(
         Film.objects.select_related('director').prefetch_related('genres', 'actors'),
-        id=film_id
+        slug=slug
     )
+
+    FilmStats.objects.filter(film=film).update(views_count=F('views_count') + 1)
+
     return render(request, 'films/film_detail.html', {'film': film})
-
-def director_detail(request, director_id):
-    director = get_object_or_404(Director, id=director_id)
-    films = director.films.select_related('director').prefetch_related('genres')
-    context = {
-        'director': director,
-        'films': films,
-    }
-    return render(request, 'films/director_detail.html', context)
-
 
 def add_film(request):
     if request.method == 'POST':
@@ -61,8 +78,25 @@ def add_film(request):
     return HttpResponse('Здесь будет форма добавления фильма.')
 
 
-def director_detail(request, director_id):
-    return HttpResponse(f'Страница режиссёра с id={director_id}')
+def director_detail(request, slug):
+    director = get_object_or_404(Director, slug=slug)
+    films = director.films.select_related('director').prefetch_related('genres')
+    context = {'director': director, 'films': films}
+    return render(request, 'films/director_detail.html', context)
+
+
+def top_directors(request):
+    directors = Director.objects.annotate(
+        avg_rating=Avg('films__rating'),
+        film_count=Count('films', distinct=True)
+    ).filter(
+        film_count__gte=2
+    ).order_by(
+        '-avg_rating'
+    )[:5]
+
+    context = {'directors': directors}
+    return render(request, 'films/top_directors.html', context)
 
 
 def search_film(request):

@@ -8,7 +8,7 @@
     <p>Год выпуска: {{ film.year }}</p>
 
     {% if film.director %}
-        <p>Режиссёр: {{ film.director.name }}</p>
+        <p>Режиссёр: <a href="{{ film.director.get_absolute_url }}">{{ film.director.name }}</a></p>
     {% endif %}
 
     {% if film.genres.all %}
