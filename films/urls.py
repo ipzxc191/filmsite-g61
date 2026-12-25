@@ -11,6 +11,7 @@ urlpatterns = [
     path('films/search/', views.search_film, name='search_film'),
     path('films/add/', views.add_film, name='add_film'),
     path('films/<slug:slug>/', views.film_detail, name='film_detail'),
+    path('films/<slug:slug>/review/', views.add_review, name='add_review'),
     path('directors/<slug:slug>/', views.director_detail, name='director_detail'),
     path('stats/', views.catalog_stats, name='catalog_stats'),
 ]

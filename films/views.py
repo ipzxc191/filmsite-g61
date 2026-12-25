@@ -3,6 +3,8 @@ from django.http import HttpResponse, Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.shortcuts import render, get_object_or_404
+
+from films.forms import ReviewForm
 from .models import Director, Film, FilmStats
 
 
@@ -76,6 +78,22 @@ def add_film(request):
             return HttpResponse('Название фильма не может быть пустым.', status=400)
         return redirect(reverse('film_list'))
     return HttpResponse('Здесь будет форма добавления фильма.')
+
+
+def add_review(request, slug):
+    film = get_object_or_404(Film, slug=slug)
+
+    if request.method == 'POST':
+        form = ReviewForm(request.POST)
+        if form.is_valid():
+            review = form.save(commit=False)  # создаём объект, но пока не сохраняем
+            review.film = film                  # привязываем фильм из URL
+            review.save()                       # теперь сохраняем
+            return redirect(film.get_absolute_url())
+    else:
+        form = ReviewForm()
+
+    return render(request, 'films/add_review.html', {'form': form, 'film': film})
 
 
 def director_detail(request, slug):
