@@ -4,6 +4,11 @@ from django.utils.html import format_html
 from .models import Film, Genre, Director, Actor, FilmStats
 
 
+class FilmStatsInline(admin.TabularInline):
+    model = FilmStats
+    extra = 0
+
+
 @admin.register(Film)
 class FilmAdmin(admin.ModelAdmin):
     list_display = ('title', 'year', 'rating_badge', 'director', 'genre_list')
@@ -13,6 +18,28 @@ class FilmAdmin(admin.ModelAdmin):
     list_per_page = 20
     empty_value_display = '— не указано —'
     actions = ['reset_rating', 'add_classic_genre']
+
+    prepopulated_fields = {'slug': ('title',)}
+    autocomplete_fields = ('director', 'genres', 'actors')
+    readonly_fields = ('created_at',)
+    inlines = [FilmStatsInline]
+
+    fieldsets = (
+        ('Основная информация', {
+            'fields': ('title', 'slug', 'year', 'description')
+        }),
+        ('Участники', {
+            'fields': ('director', 'genres', 'actors')
+        }),
+        ('Рейтинг', {
+            'fields': ('rating',),
+            'classes': ('collapse',),
+        }),
+        ('Системная информация', {
+            'fields': ('created_at',),
+            'classes': ('collapse',),
+        }),
+    )
 
     @admin.display(description='Рейтинг')
     def rating_badge(self, obj):
@@ -50,17 +77,34 @@ class FilmAdmin(admin.ModelAdmin):
 class GenreAdmin(admin.ModelAdmin):
     list_display = ('name', 'slug')
     search_fields = ('name',)
+    prepopulated_fields = {'slug': ('name',)}
 
 
 @admin.register(Director)
 class DirectorAdmin(admin.ModelAdmin):
     list_display = ('name', 'slug', 'film_count')
     search_fields = ('name',)
+    prepopulated_fields = {'slug': ('name',)}
+    readonly_fields = ('films_preview',)
     actions = ['clear_bio']
+
+    fieldsets = (
+        ('Основная информация', {
+            'fields': ('name', 'slug')
+        }),
+        ('Дополнительно', {
+            'fields': ('bio', 'photo', 'films_preview'),
+            'classes': ('collapse',),
+        }),
+    )
 
     @admin.display(description='Количество фильмов')
     def film_count(self, obj):
         return obj.films.count()
+
+    @admin.display(description='Фильмы режиссёра')
+    def films_preview(self, obj):
+        return ', '.join(film.title for film in obj.films.all()) or 'Фильмов пока нет'
 
     @admin.action(description='Очистить биографию выбранных режиссёров')
     def clear_bio(self, request, queryset):
